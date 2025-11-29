@@ -1,0 +1,13 @@
+{
+    "name": "storekeeper/guard",
+    "description": "Secure Inventory & Sales Logging System",
+    "type": "project",
+    "require": {
+        "php": ">=7.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "StoreKeeper\\": "src/"
+        }
+    }
+}

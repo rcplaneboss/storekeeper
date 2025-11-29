@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - StoreKeeper Guard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-shield-alt text-blue-600 text-2xl mr-2"></i>
+                    <span class="text-xl font-bold text-gray-800">StoreKeeper Guard</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="userName" class="text-gray-700 font-medium"></span>
+                    <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Tabs -->
+        <div class="mb-8 border-b border-gray-200">
+            <div class="flex space-x-8">
+                <button onclick="switchTab('dashboard')" class="tab-btn active px-4 py-2 border-b-2 border-blue-600 text-blue-600 font-semibold">
+                    <i class="fas fa-chart-line mr-2"></i>Dashboard
+                </button>
+                <button onclick="switchTab('products')" class="tab-btn px-4 py-2 text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-box mr-2"></i>Manage Products
+                </button>
+                <button onclick="switchTab('reports')" class="tab-btn px-4 py-2 text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-file-chart-bar mr-2"></i>Reports
+                </button>
+                <button onclick="switchTab('audit')" class="tab-btn px-4 py-2 text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-history mr-2"></i>Audit Log
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Today's Revenue</p>
+                            <p id="todayRevenue" class="text-3xl font-bold text-gray-800">$0.00</p>
+                        </div>
+                        <div class="bg-green-100 rounded-full p-3">
+                            <i class="fas fa-dollar-sign text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Total Sales Today</p>
+                            <p id="todaySales" class="text-3xl font-bold text-gray-800">0</p>
+                        </div>
+                        <div class="bg-blue-100 rounded-full p-3">
+                            <i class="fas fa-shopping-cart text-blue-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Low Stock Items</p>
+                            <p id="lowStockCount" class="text-3xl font-bold text-gray-800">0</p>
+                        </div>
+                        <div class="bg-yellow-100 rounded-full p-3">
+                            <i class="fas fa-exclamation-triangle text-yellow-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Expiring Products</p>
+                            <p id="expiringCount" class="text-3xl font-bold text-gray-800">0</p>
+                        </div>
+                        <div class="bg-red-100 rounded-full p-3">
+                            <i class="fas fa-clock text-red-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Low Stock Alert -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                        <i class="fas fa-exclamation-circle text-yellow-600 mr-2"></i>Low Stock Alert
+                    </h3>
+                    <div id="lowStockList" class="space-y-3 max-h-96 overflow-y-auto"></div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                        <i class="fas fa-calendar-times text-red-600 mr-2"></i>Expiring Soon
+                    </h3>
+                    <div id="expiringList" class="space-y-3 max-h-96 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Tab -->
+        <div id="products" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Add New Product</h3>
+                <form id="addProductForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <input type="text" id="productName" placeholder="Product Name" required
+                        class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <input type="number" id="productPrice" placeholder="Price" step="0.01" required
+                        class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <input type="number" id="productStock" placeholder="Stock Quantity" required
+                        class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <input type="number" id="productMinAlert" placeholder="Min Alert Level" value="10"
+                        class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <input type="date" id="productExpiry" placeholder="Expiry Date"
+                        class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold">
+                        <i class="fas fa-plus mr-2"></i>Add Product
+                    </button>
+                </form>
+            </div>
+
+            <!-- Products List -->
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-gray-100 border-b">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-800">Product Name</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-800">Price</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-800">Stock</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-800">Expiry Date</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-800">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsList" class="divide-y"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Daily Report</h3>
+                    <button onclick="generateDailyReport()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg w-full">
+                        <i class="fas fa-download mr-2"></i>Download Daily Report
+                    </button>
+                </div>
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Monthly Report</h3>
+                    <button onclick="generateMonthlyReport()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg w-full">
+                        <i class="fas fa-download mr-2"></i>Download Monthly Report
+                    </button>
+                </div>
+            </div>
+
+            <div id="reportContent" class="bg-white rounded-lg shadow p-6"></div>
+        </div>
+
+        <!-- Audit Log Tab -->
+        <div id="audit" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-gray-100 border-b">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-800">User</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-800">Action</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-800">Description</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-800">Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditLogList" class="divide-y"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for PIN Verification -->
+    <div id="pinModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-lg p-8 max-w-md w-full">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                <i class="fas fa-lock text-blue-600 mr-2"></i>Admin PIN Required
+            </h3>
+            <input type="password" id="adminPin" placeholder="Enter 4-digit PIN" maxlength="4"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 mb-4">
+            <div class="flex space-x-3">
+                <button onclick="verifyPIN()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">Verify</button>
+                <button onclick="cancelPIN()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        // Check authentication
+        function checkAuth() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!user.id || user.role !== 'admin') {
+                window.location.href = '../views/login.html';
+            }
+            document.getElementById('userName').textContent = user.name;
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active', 'border-b-2', 'border-blue-600', 'text-blue-600', 'font-semibold'));
+            
+            document.getElementById(tabName).classList.remove('hidden');
+            event.target.closest('.tab-btn').classList.add('active', 'border-b-2', 'border-blue-600', 'text-blue-600', 'font-semibold');
+
+            if (tabName === 'dashboard') loadDashboard();
+            if (tabName === 'products') loadProducts();
+            if (tabName === 'audit') loadAuditLog();
+        }
+
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                const dailyResponse = await fetch('../public/api.php?action=reports/daily');
+                const dailyData = await dailyResponse.json();
+
+                const lowStockResponse = await fetch('../public/api.php?action=alerts/low-stock');
+                const lowStockData = await lowStockResponse.json();
+
+                const expiringResponse = await fetch('../public/api.php?action=alerts/expiring');
+                const expiringData = await expiringResponse.json();
+
+                // Update stats
+                if (dailyData.data?.stats) {
+                    document.getElementById('todayRevenue').textContent = '$' + (dailyData.data.stats.total_revenue || 0).toFixed(2);
+                    document.getElementById('todaySales').textContent = dailyData.data.stats.total_sales || 0;
+                }
+
+                // Update low stock
+                const lowStock = lowStockData.data || [];
+                document.getElementById('lowStockCount').textContent = lowStock.length;
+                const lowStockList = document.getElementById('lowStockList');
+                lowStockList.innerHTML = lowStock.length === 0 ? '<p class="text-gray-500">No low stock items</p>' : '';
+                lowStock.forEach(product => {
+                    lowStockList.innerHTML += `
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-semibold text-gray-800">${product.name}</p>
+                                    <p class="text-sm text-gray-600">Stock: ${product.stock} / Min: ${product.min_alert}</p>
+                                </div>
+                                <button onclick="showEditStock(${product.id})" class="text-blue-600 hover:text-blue-800">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                // Update expiring
+                const expiring = expiringData.data?.expiring || [];
+                document.getElementById('expiringCount').textContent = expiring.length;
+                const expiringList = document.getElementById('expiringList');
+                expiringList.innerHTML = expiring.length === 0 ? '<p class="text-gray-500">No expiring items</p>' : '';
+                expiring.forEach(product => {
+                    expiringList.innerHTML += `
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-3">
+                            <p class="font-semibold text-gray-800">${product.name}</p>
+                            <p class="text-sm text-red-600">Expires: ${new Date(product.expiry_date).toLocaleDateString()}</p>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        // Load products
+        async function loadProducts() {
+            try {
+                const response = await fetch('../public/api.php?action=products/list');
+                const data = await response.json();
+                const products = data.data || [];
+
+                const productsList = document.getElementById('productsList');
+                productsList.innerHTML = '';
+
+                products.forEach(product => {
+                    const statusClass = product.stock <= product.min_alert ? 'bg-red-50' : '';
+                    productsList.innerHTML += `
+                        <tr class="${statusClass}">
+                            <td class="px-6 py-4 text-sm text-gray-800">${product.name}</td>
+                            <td class="px-6 py-4 text-sm text-gray-800">$${product.price}</td>
+                            <td class="px-6 py-4 text-sm">
+                                <span class="px-3 py-1 rounded-full text-sm font-semibold ${product.stock <= product.min_alert ? 'bg-red-200 text-red-800' : 'bg-green-200 text-green-800'}">
+                                    ${product.stock}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-800">${product.expiry_date ? new Date(product.expiry_date).toLocaleDateString() : 'N/A'}</td>
+                            <td class="px-6 py-4 text-sm space-x-2">
+                                <button onclick="showEditStock(${product.id})" class="text-blue-600 hover:text-blue-800" title="Edit Stock">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button onclick="deleteProduct(${product.id})" class="text-red-600 hover:text-red-800" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                console.error('Error loading products:', error);
+            }
+        }
+
+        // Load audit log
+        async function loadAuditLog() {
+            try {
+                const response = await fetch('../public/api.php?action=audit/logs');
+                const data = await response.json();
+                const logs = data.data || [];
+
+                const auditList = document.getElementById('auditLogList');
+                auditList.innerHTML = '';
+
+                logs.forEach(log => {
+                    auditList.innerHTML += `
+                        <tr>
+                            <td class="px-6 py-4 text-sm text-gray-800">${log.name}</td>
+                            <td class="px-6 py-4 text-sm">
+                                <span class="px-2 py-1 rounded bg-blue-100 text-blue-800 text-xs font-semibold">${log.action}</span>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600">${log.description}</td>
+                            <td class="px-6 py-4 text-sm text-gray-600">${new Date(log.created_at).toLocaleString()}</td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                console.error('Error loading audit log:', error);
+            }
+        }
+
+        // Add product
+        document.getElementById('addProductForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const product = {
+                name: document.getElementById('productName').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                stock: parseInt(document.getElementById('productStock').value),
+                min_alert: parseInt(document.getElementById('productMinAlert').value),
+                expiry_date: document.getElementById('productExpiry').value || null
+            };
+
+            try {
+                const response = await fetch('../public/api.php?action=products/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(product)
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    alert('Product added successfully!');
+                    document.getElementById('addProductForm').reset();
+                    loadProducts();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        // Delete product
+        async function deleteProduct(id) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                // To implement: add delete endpoint
+                alert('Delete functionality to be implemented');
+            }
+        }
+
+        // Edit stock
+        function showEditStock(productId) {
+            const quantity = prompt('Enter quantity to add/remove (negative for removal):');
+            if (quantity !== null) {
+                updateStock(productId, parseInt(quantity));
+            }
+        }
+
+        async function updateStock(productId, quantity) {
+            try {
+                const response = await fetch('../public/api.php?action=products/update-stock', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: productId, quantity })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    alert('Stock updated successfully!');
+                    loadProducts();
+                    loadDashboard();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Generate reports
+        function generateDailyReport() {
+            alert('Daily report download - to be implemented with CSV export');
+        }
+
+        function generateMonthlyReport() {
+            alert('Monthly report download - to be implemented with CSV export');
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '../views/login.html';
+        }
+
+        // Initialize
+        checkAuth();
+        loadDashboard();
+    </script>
+</body>
+</html>

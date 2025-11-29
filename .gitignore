@@ -1,0 +1,70 @@
+# StoreKeeper Guard - Git Configuration
+
+# Environment
+.env.local
+.env.*.local
+
+# Dependencies
+vendor/
+node_modules/
+composer.lock
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.c9/
+*.launch
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+*.temp
+*.cache
+
+# Database backups (local only)
+database/backup/
+*.sql.bak
+*.sql.gz
+
+# Session files
+session/
+tmp/
+
+# Build files
+build/
+dist/
+.build/
+
+# Testing
+.phpunit.result.cache
+.coverage/
+coverage/
+
+# Package managers
+package-lock.json
+yarn.lock
+
+# Misc
+.htaccess.local
+config.local.php
+.env.example (tracked)

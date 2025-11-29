@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard - StoreKeeper Guard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-shield-alt text-blue-600 text-2xl mr-2"></i>
+                    <span class="text-xl font-bold text-gray-800">StoreKeeper Guard</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="userName" class="text-gray-700 font-medium"></span>
+                    <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Tabs -->
+        <div class="mb-8 border-b border-gray-200">
+            <div class="flex space-x-8">
+                <button onclick="switchTab('dashboard')" class="tab-btn active px-4 py-2 border-b-2 border-blue-600 text-blue-600 font-semibold">
+                    <i class="fas fa-chart-line mr-2"></i>Dashboard
+                </button>
+                <button onclick="switchTab('sales')" class="tab-btn px-4 py-2 text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-cash-register mr-2"></i>Record Sale
+                </button>
+                <button onclick="switchTab('inventory')" class="tab-btn px-4 py-2 text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-boxes mr-2"></i>Inventory
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">My Today's Revenue</p>
+                            <p id="myRevenue" class="text-3xl font-bold text-gray-800">$0.00</p>
+                        </div>
+                        <div class="bg-green-100 rounded-full p-3">
+                            <i class="fas fa-dollar-sign text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">My Sales Today</p>
+                            <p id="mySalesCount" class="text-3xl font-bold text-gray-800">0</p>
+                        </div>
+                        <div class="bg-blue-100 rounded-full p-3">
+                            <i class="fas fa-shopping-cart text-blue-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Low Stock Items</p>
+                            <p id="lowStockCount" class="text-3xl font-bold text-gray-800">0</p>
+                        </div>
+                        <div class="bg-yellow-100 rounded-full p-3">
+                            <i class="fas fa-exclamation-triangle text-yellow-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Total Products</p>
+                            <p id="totalProducts" class="text-3xl font-bold text-gray-800">0</p>
+                        </div>
+                        <div class="bg-purple-100 rounded-full p-3">
+                            <i class="fas fa-box text-purple-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Feed and Alerts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                        <i class="fas fa-history text-blue-600 mr-2"></i>Recent Activity
+                    </h3>
+                    <div id="activityFeed" class="space-y-3 max-h-96 overflow-y-auto"></div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                        <i class="fas fa-exclamation-circle text-yellow-600 mr-2"></i>Alerts
+                    </h3>
+                    <div id="alertsList" class="space-y-3 max-h-96 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sales Tab -->
+        <div id="sales" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Product Search -->
+                <div class="lg:col-span-2 bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                        <i class="fas fa-search mr-2"></i>Search Products
+                    </h3>
+                    
+                    <div class="mb-4">
+                        <input type="text" id="productSearch" placeholder="Search by product name..."
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                            onkeyup="searchProducts()">
+                    </div>
+
+                    <div id="searchResults" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+
+                <!-- Cart -->
+                <div class="bg-white rounded-lg shadow p-6 sticky top-24">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                        <i class="fas fa-shopping-cart mr-2"></i>Sale Cart
+                    </h3>
+                    
+                    <div id="cartItems" class="space-y-3 mb-4 max-h-80 overflow-y-auto"></div>
+
+                    <!-- Cart Summary -->
+                    <div class="border-t pt-4 space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Subtotal:</span>
+                            <span id="subtotal" class="font-semibold">$0.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Tax (0%):</span>
+                            <span id="tax" class="font-semibold">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-lg border-t pt-2 mt-2">
+                            <span class="font-bold">Total:</span>
+                            <span id="total" class="font-bold text-green-600">$0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
+                        <select id="paymentMethod" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            <option value="cash">Cash</option>
+                            <option value="card">Card</option>
+                            <option value="check">Check</option>
+                            <option value="transfer">Transfer</option>
+                        </select>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="mt-4 space-y-2">
+                        <button onclick="completeSale()" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold">
+                            <i class="fas fa-check mr-2"></i>Complete Sale
+                        </button>
+                        <button onclick="clearCart()" class="w-full bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg">
+                            <i class="fas fa-times mr-2"></i>Clear Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Tab -->
+        <div id="inventory" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-gray-100 border-b">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-800">Product Name</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-800">Price</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-800">Stock</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-800">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryList" class="divide-y"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        let cart = [];
+        let allProducts = [];
+
+        // Check authentication
+        function checkAuth() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!user.id || user.role !== 'staff') {
+                window.location.href = '../views/login.html';
+            }
+            document.getElementById('userName').textContent = user.name;
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active', 'border-b-2', 'border-blue-600', 'text-blue-600', 'font-semibold'));
+            
+            document.getElementById(tabName).classList.remove('hidden');
+            event.target.closest('.tab-btn').classList.add('active', 'border-b-2', 'border-blue-600', 'text-blue-600', 'font-semibold');
+
+            if (tabName === 'dashboard') loadDashboard();
+            if (tabName === 'inventory') loadInventory();
+        }
+
+        // Load dashboard
+        async function loadDashboard() {
+            try {
+                const response = await fetch('../public/api.php?action=sales/today');
+                const data = await response.json();
+                const sales = data.data || [];
+
+                const user = JSON.parse(localStorage.getItem('user'));
+                const mySales = sales.filter(s => s.staff_id === user.id);
+
+                document.getElementById('mySalesCount').textContent = mySales.length;
+                document.getElementById('myRevenue').textContent = '$' + mySales.reduce((sum, s) => sum + parseFloat(s.total_amount), 0).toFixed(2);
+
+                // Low stock
+                const lowStockResponse = await fetch('../public/api.php?action=alerts/low-stock');
+                const lowStockData = await lowStockResponse.json();
+                const lowStock = lowStockData.data || [];
+                document.getElementById('lowStockCount').textContent = lowStock.length;
+
+                // Total products
+                const productsResponse = await fetch('../public/api.php?action=products/list');
+                const productsData = await productsResponse.json();
+                document.getElementById('totalProducts').textContent = (productsData.data || []).length;
+
+                // Activity feed
+                const activityFeed = document.getElementById('activityFeed');
+                activityFeed.innerHTML = mySales.length === 0 ? '<p class="text-gray-500">No sales yet</p>' : '';
+                mySales.slice(0, 5).forEach(sale => {
+                    activityFeed.innerHTML += `
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                            <p class="font-semibold text-gray-800">${sale.product_name}</p>
+                            <p class="text-sm text-gray-600">Qty: ${sale.quantity} | $${sale.total_amount}</p>
+                            <p class="text-xs text-gray-500">${new Date(sale.created_at).toLocaleString()}</p>
+                        </div>
+                    `;
+                });
+
+                // Alerts
+                const alertsList = document.getElementById('alertsList');
+                alertsList.innerHTML = lowStock.length === 0 ? '<p class="text-gray-500">No alerts</p>' : '';
+                lowStock.slice(0, 5).forEach(product => {
+                    alertsList.innerHTML += `
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                            <p class="font-semibold text-gray-800">${product.name}</p>
+                            <p class="text-sm text-yellow-600">Stock: ${product.stock} (Min: ${product.min_alert})</p>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        // Load inventory
+        async function loadInventory() {
+            try {
+                const response = await fetch('../public/api.php?action=products/list');
+                const data = await response.json();
+                allProducts = data.data || [];
+
+                const inventoryList = document.getElementById('inventoryList');
+                inventoryList.innerHTML = '';
+
+                allProducts.forEach(product => {
+                    const status = product.stock <= product.min_alert ? 
+                        '<span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-200 text-red-800">Low Stock</span>' :
+                        '<span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-200 text-green-800">In Stock</span>';
+
+                    inventoryList.innerHTML += `
+                        <tr>
+                            <td class="px-6 py-4 text-sm text-gray-800">${product.name}</td>
+                            <td class="px-6 py-4 text-sm text-gray-800">$${product.price}</td>
+                            <td class="px-6 py-4 text-sm font-semibold text-gray-800">${product.stock}</td>
+                            <td class="px-6 py-4 text-sm">${status}</td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                console.error('Error loading inventory:', error);
+            }
+        }
+
+        // Product search
+        async function searchProducts() {
+            const query = document.getElementById('productSearch').value;
+            if (query.length < 2) {
+                document.getElementById('searchResults').innerHTML = '';
+                return;
+            }
+
+            try {
+                const response = await fetch(`../public/api.php?action=products/search&q=${query}`);
+                const data = await response.json();
+                const products = data.data || [];
+
+                const searchResults = document.getElementById('searchResults');
+                searchResults.innerHTML = '';
+
+                products.forEach(product => {
+                    searchResults.innerHTML += `
+                        <div class="border border-gray-300 rounded-lg p-4 hover:shadow-lg transition">
+                            <h4 class="font-semibold text-gray-800">${product.name}</h4>
+                            <p class="text-blue-600 text-lg font-bold">$${product.price}</p>
+                            <p class="text-sm text-gray-600">Stock: ${product.stock}</p>
+                            <input type="number" id="qty-${product.id}" min="1" max="${product.stock}" value="1"
+                                class="w-full mt-2 px-3 py-1 border border-gray-300 rounded">
+                            <button onclick="addToCart(${product.id}, '${product.name}', ${product.price})"
+                                class="w-full mt-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded text-sm">
+                                <i class="fas fa-plus mr-1"></i>Add to Cart
+                            </button>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.error('Error searching products:', error);
+            }
+        }
+
+        // Cart functions
+        function addToCart(productId, name, price) {
+            const qty = parseInt(document.getElementById(`qty-${productId}`).value);
+            const existing = cart.find(item => item.productId === productId);
+
+            if (existing) {
+                existing.quantity += qty;
+            } else {
+                cart.push({ productId, name, price, quantity: qty });
+            }
+
+            updateCart();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.productId !== productId);
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            cartItems.innerHTML = cart.length === 0 ? '<p class="text-gray-500">Cart is empty</p>' : '';
+
+            let subtotal = 0;
+            cart.forEach(item => {
+                subtotal += item.price * item.quantity;
+                cartItems.innerHTML += `
+                    <div class="flex justify-between items-center bg-gray-100 p-3 rounded">
+                        <div>
+                            <p class="font-semibold text-gray-800">${item.name}</p>
+                            <p class="text-sm text-gray-600">Qty: ${item.quantity} x $${item.price}</p>
+                        </div>
+                        <button onclick="removeFromCart(${item.productId})" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            });
+
+            document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('tax').textContent = '$0.00';
+            document.getElementById('total').textContent = '$' + subtotal.toFixed(2);
+        }
+
+        function clearCart() {
+            cart = [];
+            updateCart();
+        }
+
+        async function completeSale() {
+            if (cart.length === 0) {
+                alert('Cart is empty!');
+                return;
+            }
+
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            try {
+                for (const item of cart) {
+                    const totalAmount = item.price * item.quantity;
+                    const response = await fetch('../public/api.php?action=sales/add', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            product_id: item.productId,
+                            quantity: item.quantity,
+                            total_amount: totalAmount,
+                            payment_method: paymentMethod
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (!data.success) {
+                        alert('Error recording sale: ' + data.message);
+                        return;
+                    }
+                }
+
+                alert('Sales recorded successfully!');
+                cart = [];
+                updateCart();
+                loadDashboard();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '../views/login.html';
+        }
+
+        // Initialize
+        checkAuth();
+        loadDashboard();
+    </script>
+</body>
+</html>
