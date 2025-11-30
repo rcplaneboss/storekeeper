@@ -6,6 +6,77 @@
     <title>Staff Dashboard - StoreKeeper Guard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Mobile Menu Styles */
+        .mobile-menu {
+            display: none;
+            position: absolute;
+            top: 64px;
+            right: 0;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 0 0 8px 8px;
+            min-width: 200px;
+            z-index: 40;
+        }
+        .mobile-menu.active {
+            display: block;
+        }
+        .mobile-menu-item {
+            display: block;
+            width: 100%;
+            padding: 12px 20px;
+            text-align: left;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+        .mobile-menu-item:hover {
+            background-color: #f3f4f6;
+        }
+
+        /* Responsive Tabs */
+        @media (max-width: 768px) {
+            .tab-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: thin;
+            }
+            .tab-btn {
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+            .tab-btn i {
+                margin-right: 4px;
+            }
+            .tab-text {
+                display: none;
+            }
+            .tab-btn.active .tab-text {
+                display: inline;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .navbar-title {
+                font-size: 16px;
+            }
+            .navbar-user-name {
+                display: none;
+            }
+            .navbar-buttons {
+                gap: 8px;
+            }
+            .logout-text {
+                display: none;
+            }
+            .sync-text {
+                display: none;
+            }
+        }
+    </style>
 </head>
 <body class="bg-gray-50">
     <!-- Navbar -->
@@ -14,31 +85,64 @@
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center">
                     <i class="fas fa-shield-alt text-blue-600 text-2xl mr-2"></i>
-                    <span class="text-xl font-bold text-gray-800">StoreKeeper Guard</span>
+                    <span class="navbar-title text-xl font-bold text-gray-800">StoreKeeper Guard</span>
                 </div>
-                <div class="flex items-center space-x-4">
-                    <span id="userName" class="text-gray-700 font-medium"></span>
+                
+                <!-- Desktop Menu -->
+                <div class="navbar-buttons hidden md:flex items-center space-x-4">
+                    <span id="offlineStatus" class="text-gray-700 font-medium hidden">
+                        <i class="fas fa-wifi-slash text-red-600 mr-1"></i>Offline
+                    </span>
+                    <button id="syncBtn" onclick="syncOfflineSales()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm hidden">
+                        <i class="fas fa-sync mr-1"></i><span class="sync-text">Sync Sales</span>
+                    </button>
+                    <span id="userName" class="navbar-user-name text-gray-700 font-medium"></span>
                     <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm">
-                        <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                        <i class="fas fa-sign-out-alt mr-1"></i><span class="logout-text">Logout</span>
                     </button>
                 </div>
+
+                <!-- Mobile Menu Button -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="mobile-menu bg-white">
+            <div class="border-t border-gray-200">
+                <div id="offlineStatusMobile" class="px-4 py-3 border-b border-gray-200 hidden">
+                    <span class="text-gray-700 font-medium">
+                        <i class="fas fa-wifi-slash text-red-600 mr-1"></i>Offline
+                    </span>
+                </div>
+                <button id="syncBtnMobile" onclick="syncOfflineSales(); toggleMobileMenu();" class="mobile-menu-item w-full text-left text-gray-700 border-b border-gray-200 hidden">
+                    <i class="fas fa-sync mr-2"></i>Sync Sales
+                </button>
+                <div class="px-4 py-3 border-b border-gray-200">
+                    <span id="userNameMobile" class="text-gray-700 font-medium"></span>
+                </div>
+                <button onclick="logout()" class="mobile-menu-item w-full text-left text-red-600 font-medium">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </button>
             </div>
         </div>
     </nav>
 
     <!-- Main Content -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
         <!-- Tabs -->
-        <div class="mb-8 border-b border-gray-200">
-            <div class="flex space-x-8">
-                <button onclick="switchTab('dashboard')" class="tab-btn active px-4 py-2 border-b-2 border-blue-600 text-blue-600 font-semibold">
-                    <i class="fas fa-chart-line mr-2"></i>Dashboard
+        <div class="mb-8 border-b border-gray-200 -mx-2 sm:mx-0">
+            <div class="tab-container flex space-x-2 sm:space-x-4 md:space-x-8 overflow-x-auto px-2 sm:px-0">
+                <button onclick="switchTab('dashboard')" class="tab-btn active px-3 sm:px-4 py-2 border-b-2 border-blue-600 text-blue-600 font-semibold whitespace-nowrap text-sm sm:text-base">
+                    <i class="fas fa-chart-line mr-1 sm:mr-2"></i><span class="tab-text">Dashboard</span>
                 </button>
-                <button onclick="switchTab('sales')" class="tab-btn px-4 py-2 text-gray-600 hover:text-gray-800">
-                    <i class="fas fa-cash-register mr-2"></i>Record Sale
+                <button onclick="switchTab('sales')" class="tab-btn px-3 sm:px-4 py-2 text-gray-600 hover:text-gray-800 whitespace-nowrap transition-colors text-sm sm:text-base">
+                    <i class="fas fa-cash-register mr-1 sm:mr-2"></i><span class="tab-text">Record Sale</span>
                 </button>
-                <button onclick="switchTab('inventory')" class="tab-btn px-4 py-2 text-gray-600 hover:text-gray-800">
-                    <i class="fas fa-boxes mr-2"></i>Inventory
+                <button onclick="switchTab('inventory')" class="tab-btn px-3 sm:px-4 py-2 text-gray-600 hover:text-gray-800 whitespace-nowrap transition-colors text-sm sm:text-base">
+                    <i class="fas fa-boxes mr-1 sm:mr-2"></i><span class="tab-text">Inventory</span>
                 </button>
             </div>
         </div>
@@ -210,7 +314,24 @@
                 window.location.href = '../views/login.html';
             }
             document.getElementById('userName').textContent = user.name;
+            document.getElementById('userNameMobile').textContent = user.name;
         }
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('active');
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const hamburgerBtn = event.target.closest('button[onclick="toggleMobileMenu()"]');
+            
+            if (!hamburgerBtn && !mobileMenu.contains(event.target) && mobileMenu.classList.contains('active')) {
+                mobileMenu.classList.remove('active');
+            }
+        });
 
         // Tab switching
         function switchTab(tabName) {
@@ -401,32 +522,64 @@
             const user = JSON.parse(localStorage.getItem('user'));
 
             try {
+                let allSuccessful = true;
                 for (const item of cart) {
                     const totalAmount = item.price * item.quantity;
-                    const response = await fetch('../public/api.php?action=sales/add', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
+                    
+                    // Try online first
+                    if (navigator.onLine) {
+                        const response = await fetch('../public/api.php?action=sales/add', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                product_id: item.productId,
+                                quantity: item.quantity,
+                                total_amount: totalAmount,
+                                payment_method: paymentMethod
+                            })
+                        });
+
+                        const data = await response.json();
+                        if (!data.success) {
+                            alert('Error recording sale: ' + data.message);
+                            allSuccessful = false;
+                        }
+                    } else {
+                        // Save offline if no connection
+                        const offlineSales = JSON.parse(localStorage.getItem('offline_sales') || '[]');
+                        offlineSales.push({
                             product_id: item.productId,
                             quantity: item.quantity,
                             total_amount: totalAmount,
-                            payment_method: paymentMethod
-                        })
-                    });
-
-                    const data = await response.json();
-                    if (!data.success) {
-                        alert('Error recording sale: ' + data.message);
-                        return;
+                            payment_method: paymentMethod,
+                            timestamp: new Date().toISOString()
+                        });
+                        localStorage.setItem('offline_sales', JSON.stringify(offlineSales));
                     }
                 }
 
-                alert('Sales recorded successfully!');
+                if (allSuccessful || !navigator.onLine) {
+                    alert(navigator.onLine ? 'Sales recorded successfully!' : 'Sale saved offline. Will sync when online.');
+                    cart = [];
+                    updateCart();
+                    loadDashboard();
+                }
+            } catch (error) {
+                // Save offline on error
+                const offlineSales = JSON.parse(localStorage.getItem('offline_sales') || '[]');
+                for (const item of cart) {
+                    offlineSales.push({
+                        product_id: item.productId,
+                        quantity: item.quantity,
+                        total_amount: item.price * item.quantity,
+                        payment_method: document.getElementById('paymentMethod').value,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                localStorage.setItem('offline_sales', JSON.stringify(offlineSales));
+                alert('Sale saved offline. Will sync when connection is restored.');
                 cart = [];
                 updateCart();
-                loadDashboard();
-            } catch (error) {
-                alert('Error: ' + error.message);
             }
         }
 
@@ -436,8 +589,62 @@
             window.location.href = '../views/login.html';
         }
 
+        // Offline sync
+        async function syncOfflineSales() {
+            const offlineSales = JSON.parse(localStorage.getItem('offline_sales') || '[]');
+            if (offlineSales.length === 0) {
+                alert('No offline sales to sync');
+                return;
+            }
+
+            try {
+                const response = await fetch('../public/api.php?action=sync/sales', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sales: offlineSales })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    localStorage.removeItem('offline_sales');
+                    alert(`Synced ${data.data.synced} sales successfully!`);
+                    if (data.data.failed > 0) {
+                        alert(`${data.data.failed} sales failed to sync.`);
+                    }
+                    updateOfflineStatus();
+                    loadDashboard();
+                } else {
+                    alert('Sync failed: ' + data.message);
+                }
+            } catch (error) {
+                alert('Sync error: ' + error.message);
+            }
+        }
+
+        // Offline status monitoring
+        function updateOfflineStatus() {
+            const offlineSales = JSON.parse(localStorage.getItem('offline_sales') || '[]');
+            const isOnline = navigator.onLine;
+            
+            if (!isOnline) {
+                document.getElementById('offlineStatus').classList.remove('hidden');
+            } else {
+                document.getElementById('offlineStatus').classList.add('hidden');
+            }
+
+            if (offlineSales.length > 0) {
+                document.getElementById('syncBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('syncBtn').classList.add('hidden');
+            }
+        }
+
+        window.addEventListener('online', updateOfflineStatus);
+        window.addEventListener('offline', updateOfflineStatus);
+
         // Initialize
         checkAuth();
+        updateOfflineStatus();
         loadDashboard();
     </script>
 </body>

@@ -1,13 +1,12 @@
-<!-- .htaccess for Apache -->
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
-    
+
     # Redirect all requests to public folder
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^(.*)$ public/api.php?$1 [QSA,L]
-    
+
     # Security headers
     <FilesMatch "\.(php|phtml)$">
         Header set X-Content-Type-Options nosniff
@@ -15,18 +14,12 @@
         Header set X-XSS-Protection "1; mode=block"
         Header set Referrer-Policy "no-referrer-when-downgrade"
     </FilesMatch>
-    
+
     # Prevent directory listing
     Options -Indexes
 </IfModule>
 
 # Deny access to sensitive files
-<FilesMatch "^\.env|\.git|composer\.json|\.sql">
-    Order Allow,Deny
-    Deny from all
+<FilesMatch "^(\.env|\.git|composer\.json|.*\.sql)$">
+    Require all denied
 </FilesMatch>
-
-# Allow access to public files
-<Directory "public">
-    Allow from all
-</Directory>

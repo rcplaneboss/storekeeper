@@ -15,9 +15,12 @@ class Sale
         $this->db = Database::getInstance();
     }
 
-    public function create($productId, $quantity, $totalAmount, $paymentMethod)
+    public function create($productId, $quantity, $totalAmount, $paymentMethod, $staffId = null)
     {
         $user = Auth::getCurrentUser();
+        
+        // Use provided staff_id if admin is recording sale for staff, otherwise use current user
+        $recordedStaffId = $staffId ?? $user['id'];
 
         // Update product stock
         $product = new Product();
@@ -32,7 +35,7 @@ class Sale
             'quantity' => $quantity,
             'total_amount' => $totalAmount,
             'payment_method' => $paymentMethod,
-            'staff_id' => $user['id'],
+            'staff_id' => $recordedStaffId,
             'created_at' => date('Y-m-d H:i:s')
         ]);
 

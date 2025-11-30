@@ -6,56 +6,70 @@
     <title>StoreKeeper Guard - Login</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        // Dark mode initialization - check localStorage first, then system preference
+        if (localStorage.getItem('darkMode') === 'true' || 
+            (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
 </head>
-<body class="bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-700 min-h-screen flex items-center justify-center">
+<body class="bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-700 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 min-h-screen flex items-center justify-center transition-colors duration-200">
+    <div class="absolute top-4 right-4">
+        <button onclick="toggleDarkMode()" class="p-2 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors shadow-md">
+            <i class="fas fa-moon dark:hidden"></i>
+            <i class="fas fa-sun hidden dark:inline"></i>
+        </button>
+    </div>
     <div class="w-full max-w-md">
-        <div class="bg-white rounded-lg shadow-2xl p-8">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-2xl p-8 transition-colors duration-200">
             <!-- Logo -->
             <div class="text-center mb-8">
-                <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
-                    <i class="fas fa-shield-alt text-blue-600 text-2xl"></i>
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-100 dark:bg-gray-700 rounded-full mb-4 transition-colors">
+                    <i class="fas fa-shield-alt text-blue-600 dark:text-blue-400 text-2xl"></i>
                 </div>
-                <h1 class="text-3xl font-bold text-gray-800">StoreKeeper Guard</h1>
-                <p class="text-gray-500 mt-2">Secure Inventory System</p>
+                <h1 class="text-3xl font-bold text-gray-800 dark:text-white">StoreKeeper Guard</h1>
+                <p class="text-gray-500 dark:text-gray-400 mt-2">Secure Inventory System</p>
             </div>
+
 
             <!-- Login Form -->
             <form id="loginForm" class="space-y-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Username</label>
                     <input type="text" id="username" name="username" required
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 transition-colors"
                         placeholder="Enter your username">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Password</label>
                     <input type="password" id="password" name="password" required
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 transition-colors"
                         placeholder="Enter your password">
                 </div>
 
                 <button type="submit"
-                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition-colors duration-200">
+                    class="w-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white font-semibold py-2 rounded-lg transition-colors duration-200">
                     <i class="fas fa-sign-in-alt mr-2"></i>Sign In
                 </button>
             </form>
 
             <!-- Demo credentials -->
-            <div class="mt-6 pt-6 border-t border-gray-200">
-                <p class="text-sm text-gray-600 mb-3"><strong>Demo Credentials:</strong></p>
+            <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-3"><strong>Demo Credentials:</strong></p>
                 <div class="space-y-2 text-sm">
-                    <p class="text-gray-600"><strong>Admin:</strong> admin / admin123</p>
-                    <p class="text-gray-600"><strong>Staff:</strong> staff / staff123</p>
+                    <p class="text-gray-600 dark:text-gray-400"><strong>Admin:</strong> admin / admin123</p>
+                    <p class="text-gray-600 dark:text-gray-400"><strong>Staff:</strong> staff / staff123</p>
                 </div>
             </div>
 
             <!-- Error Message -->
-            <div id="errorAlert" class="mt-4 hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm"></div>
+            <div id="errorAlert" class="mt-4 hidden bg-red-50 dark:bg-red-900 border border-red-200 dark:border-red-700 text-red-700 dark:text-red-200 px-4 py-3 rounded-lg text-sm transition-colors"></div>
         </div>
     </div>
 
-    <script src="js/api.js"></script>
+    <script src="../public/js/api.js"></script>
     <script>
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -65,7 +79,7 @@
             const errorAlert = document.getElementById('errorAlert');
 
             try {
-                const response = await fetch('api.php?action=login', {
+                const response = await fetch('../public/api.php?action=login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username, password })
@@ -75,7 +89,7 @@
 
                 if (data.success) {
                     localStorage.setItem('user', JSON.stringify(data.user));
-                    window.location.href = data.user.role === 'admin' ? 'admin/dashboard.html' : 'staff/dashboard.html';
+                    window.location.href = data.user.role === 'admin' ? 'admin-dashboard.html' : 'staff-dashboard.html';
                 } else {
                     errorAlert.textContent = data.message;
                     errorAlert.classList.remove('hidden');
